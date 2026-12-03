@@ -49,6 +49,7 @@ With `--recursive` the ids are the same; each result is listed under the package
 | `project.node.config` | require.node in .devready.json is a hard requirement (fails when unmet). |
 | `project.node.engines` | package.json engines.node is a hard requirement. A mismatch fails the check and npm may refuse to install. |
 | `project.node.modules` | Checked when package.json lists dependencies: node_modules must exist and not be older than a lockfile. |
+| `project.node.npmrc` | An .npmrc that references ${NAME} variables (for example _authToken=${NPM_TOKEN}) fails installs when they are not set. DevReady checks only that each name is set, never its value. Only plain ${NAME} counts (not ${NAME-default}); comment lines are ignored; at most 20 names are checked. |
 | `project.node.pin` | A .nvmrc/.node-version file says which Node the team uses. A mismatch is a warning; switch with nvm, fnm or mise. |
 | `project.node.tool_versions` | .tool-versions (asdf/mise) pins Node for this project. |
 | `project.php.composer` | composer.json declares the required PHP version range. A mismatch fails the check. |
