@@ -69,4 +69,5 @@ EXPLANATIONS = {
     "platform.autocrlf": "Windows only, in a git repo without .gitattributes. Unset core.autocrlf can flip line endings between Windows and Linux/macOS contributors.",
     "platform.wsl.version": "Windows only, when the project has a Dockerfile or compose file. Reads the default distribution's version from `wsl -l -v` and warns on WSL 1, which Docker does not support. The distribution name is never shown.",
     "platform.build_tools": "macOS/Linux, when the project has binding.gyp, setup.py, Gemfile or Cargo.toml. Native dependencies need a compiler (Xcode CLT on macOS, cc/gcc/clang and make on Linux).",
+    "project.node.lockfile": "A project directory should have the lockfile of one package manager. DevReady warns when two or more of package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lockb and bun.lock exist in the same directory, because installs then disagree about versions. Only file names are listed; the files are never read. Each package in a monorepo is checked on its own.",
 }

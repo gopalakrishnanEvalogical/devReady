@@ -17,6 +17,15 @@ from devready.checks.project import _read
 from devready.models import Result, Status
 
 LOCKFILES = ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb", "bun.lock")
+# Every file name that counts as a Node lockfile for the "two at once" check (fixed list).
+CONFLICTING_LOCKFILES = (
+    "package-lock.json",
+    "npm-shrinkwrap.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "bun.lockb",
+    "bun.lock",
+)
 _COMPOSE_PORT = re.compile(r"^\s*-\s*[\"']?(?:[\d.]+:)?(\d{2,5}):\d+", re.M)
 _ENV_PORT = re.compile(r"^\s*(?:export\s+)?[A-Z_]*PORT\s*=\s*[\"']?(\d{2,5})\b", re.M)
 MAX_PORTS = 20
@@ -130,5 +139,30 @@ def check_ports(root: Path, in_use: Callable[[int], bool] = _listening) -> list[
     return [Result(cid, title, Status.PASS, f"{len(shown)} declared port(s) are free")]
 
 
+def check_lockfiles(root: Path) -> list[Result]:
+    """Two package managers' lockfiles in one project directory: names only, files never read."""
+    found = [
+        f for f in CONFLICTING_LOCKFILES if (root / f).is_file() and not (root / f).is_symlink()
+    ]
+    if len(found) < 2:
+        return []
+    return [
+        Result(
+            "project.node.lockfile",
+            "Node lockfiles",
+            Status.WARN,
+            f"{len(found)} lockfiles found: {', '.join(found)}",
+            "Keep the lockfile of your package manager and delete the others.",
+            "https://docs.npmjs.com/cli/configuring-npm/package-lock-json",
+            found[0],
+        )
+    ]
+
+
 def check_health(root: Path) -> list[Result]:
-    return check_env_ignored(root) + check_node_modules(root) + check_ports(root)
+    return (
+        check_env_ignored(root)
+        + check_node_modules(root)
+        + check_ports(root)
+        + check_lockfiles(root)
+    )

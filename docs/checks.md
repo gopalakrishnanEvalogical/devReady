@@ -49,6 +49,7 @@ With `--recursive` the ids are the same; each result is listed under the package
 | `project.node.config` | require.node in .devready.json is a hard requirement (fails when unmet). |
 | `project.node.engines` | package.json engines.node is a hard requirement. A mismatch fails the check and npm may refuse to install. |
 | `project.node.modules` | Checked when package.json lists dependencies: node_modules must exist and not be older than a lockfile. |
+| `project.node.lockfile` | A project directory should have the lockfile of one package manager. DevReady warns when two or more of package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lockb and bun.lock exist in the same directory, because installs then disagree about versions. Only file names are listed; the files are never read. Each package in a monorepo is checked on its own. |
 | `project.node.pin` | A .nvmrc/.node-version file says which Node the team uses. A mismatch is a warning; switch with nvm, fnm or mise. |
 | `project.node.tool_versions` | .tool-versions (asdf/mise) pins Node for this project. |
 | `project.php.composer` | composer.json declares the required PHP version range. A mismatch fails the check. |
