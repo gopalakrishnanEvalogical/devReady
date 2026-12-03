@@ -9,11 +9,12 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from devready.checks.project import _engines, _read
+from devready.checks.project import _engines, _first_line, _read, _requires_python
 from devready.models import Result, Status
 from devready.versions import Version, parse_version, satisfies
 
 _PLAIN = re.compile(r"v?\d+(?:\.\d+){0,2}")
+_WILDCARD = re.compile(r"(?<=\d)\.(?:\*|x)$")  # trailing .* or .x after a number
 _NUMBERS = re.compile(r"\d+(?:\.\d+){0,2}")
 HIGH = 999
 
@@ -33,12 +34,16 @@ def _candidates(pin: tuple[int, ...], spec: str) -> list[Version]:
     return [v for v in found if v[: len(pin)] == pin]
 
 
-def _conflict(a: str, b: str) -> bool:
+def _conflict(a: str, b: str, depth: int = 1) -> bool:
     """True only when both are understood and cannot be satisfied together."""
+    a, b = _WILDCARD.sub("", a), _WILDCARD.sub("", b)  # "3.12.*" pins 3.12, like a partial version
     plain_a, plain_b = bool(_PLAIN.fullmatch(a)), bool(_PLAIN.fullmatch(b))
     if plain_a and plain_b:
         pa, pb = parse_version(a), parse_version(b)
-        return bool(pa and pb and pa[0] != pb[0])  # majors only: minors often differ on purpose
+        if not pa or not pb:
+            return False
+        n = min(depth, len(pa), len(pb))  # depth 1 = majors only: minors often differ on purpose
+        return pa[:n] != pb[:n]
     if plain_a == plain_b:
         return False  # two ranges: not decided here
     pin, spec = (a, b) if plain_a else (b, a)
@@ -56,13 +61,16 @@ def _join(labels: list[str]) -> str:
 
 
 def check_pin_conflict(
-    sources: list[tuple[str, str]], cid: str, title: str, docs: str = ""
+    sources: list[tuple[str, str]], cid: str, title: str, docs: str = "", depth: int = 1
 ) -> list[Result]:
-    """`sources` is [(fixed label, declared value)]. One WARN naming the clashing labels."""
+    """`sources` is [(fixed label, declared value)]. One WARN naming the clashing labels.
+
+    `depth` is how many leading components two exact versions must share (1 = major, 2 = minor).
+    """
     clashing: list[str] = []
     for i, (la, va) in enumerate(sources):
         for lb, vb in sources[i + 1 :]:
-            if _conflict(va, vb):
+            if _conflict(va, vb, depth):
                 for label in (la, lb):
                     if label not in clashing:
                         clashing.append(label)
@@ -110,4 +118,32 @@ def check_node_pin_conflict(root: Path) -> list[Result]:
         "project.node.pin_conflict",
         "Node pins",
         "https://nodejs.org/en/download",
+    )
+
+
+def python_sources(root: Path) -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
+    if (text := _read(root / ".python-version")) is not None and (value := _first_line(text)):
+        out.append((".python-version", value.strip()))
+    if (text := _read(root / "pyproject.toml")) is not None:
+        spec = _requires_python(text)
+        if spec and spec.strip():
+            out.append(("pyproject requires-python", spec.strip()))
+    if (text := _read(root / ".tool-versions")) is not None:
+        for line in text.splitlines():
+            parts = line.split("#")[0].split()
+            if len(parts) >= 2 and parts[0] == "python":
+                out.append((".tool-versions", parts[1]))
+                break
+    return out
+
+
+def check_python_pin_conflict(root: Path) -> list[Result]:
+    # Python 3.x are different minor lines: two exact versions must agree on major.minor.
+    return check_pin_conflict(
+        python_sources(root),
+        "project.python.pin_conflict",
+        "Python pins",
+        "https://www.python.org/downloads/",
+        depth=2,
     )

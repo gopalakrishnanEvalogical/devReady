@@ -58,6 +58,7 @@ With `--recursive` the ids are the same; each result is listed under the package
 | `project.pnpm.tool_versions` | .tool-versions (asdf/mise) pins pnpm for this project. |
 | `project.ports.free` | Ports declared in compose files (host side), `*PORT=` lines in `.env.example`, or `--port`/`-p`/`PORT=` in `package.json` scripts, tested by connecting to localhost. A busy port may be this project already running. |
 | `project.python.config` | require.python in .devready.json is a hard requirement (fails when unmet). |
+| `project.python.pin_conflict` | Declared Python versions that nothing can satisfy together, for example .python-version says 3.9 while pyproject.toml requires-python says >=3.11. Compares .python-version, pyproject requires-python and .tool-versions; two exact versions conflict when their major.minor differ (3.12 and 3.12.4 agree). Unrecognized values are ignored, and only the file names are reported. |
 | `project.python.pin` | .python-version (pyenv/uv) pins Python for this project. |
 | `project.python.requires` | pyproject.toml requires-python is a hard requirement; pip refuses incompatible versions. |
 | `project.python.tool_versions` | .tool-versions (asdf/mise) pins Python for this project. |

@@ -49,6 +49,8 @@ def test_full_project_validates_and_never_echoes(tmp_path, capsys):
         ".tool-versions": f"golang {HOSTILE}\nruby {HOSTILE}\n",
         ".devready.json": json.dumps({"require": {"node": ">=1"}, "env": ["DEVREADY_NOPE"]}),
         "setup.py": "",
+        ".python-version": f"3.9 {HOSTILE}",
+        "pyproject.toml": f'[project]\nrequires-python = ">=3.11 {HOSTILE}"\n',
         ".nvmrc": f"20 {HOSTILE}",
     }
     for name, text in files.items():

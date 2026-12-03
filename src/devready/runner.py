@@ -6,7 +6,7 @@ from pathlib import Path
 from devready.checks.config import check_config, load_config
 from devready.checks.extras import check_disk, check_docker, check_git_identity
 from devready.checks.health import check_health
-from devready.checks.pin_conflict import check_node_pin_conflict
+from devready.checks.pin_conflict import check_node_pin_conflict, check_python_pin_conflict
 from devready.checks.platform_checks import check_platform
 from devready.checks.project import check_project
 from devready.checks.python_check import check_python
@@ -44,7 +44,7 @@ def project_checks(
     py_result, py_version = check_python(root)
     node = versions.get("node")
     results = [py_result, *machine, *check_project(root, node, py_version)]
-    results += check_node_pin_conflict(root)
+    results += check_node_pin_conflict(root) + check_python_pin_conflict(root)
     results += check_runtimes(root) + check_health(root)
     results += check_docker(root) + check_platform(root)
     results += [cfg_error] if cfg_error else check_config(cfg, node, py_version)
