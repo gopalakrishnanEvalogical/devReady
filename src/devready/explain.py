@@ -69,4 +69,5 @@ EXPLANATIONS = {
     "platform.autocrlf": "Windows only, in a git repo without .gitattributes. Unset core.autocrlf can flip line endings between Windows and Linux/macOS contributors.",
     "platform.wsl.version": "Windows only, when the project has a Dockerfile or compose file. Reads the default distribution's version from `wsl -l -v` and warns on WSL 1, which Docker does not support. The distribution name is never shown.",
     "platform.build_tools": "macOS/Linux, when the project has binding.gyp, setup.py, Gemfile or Cargo.toml. Native dependencies need a compiler (Xcode CLT on macOS, cc/gcc/clang and make on Linux).",
+    "project.node.pin_conflict": "Declared Node versions that nothing can satisfy together, for example .nvmrc says 20 while package.json engines says >=22. Compares .nvmrc or .node-version, package.json engines and .tool-versions; two exact versions conflict only when their major versions differ. Unrecognized values (lts/*, latest) are ignored, and only the file names are reported.",
 }

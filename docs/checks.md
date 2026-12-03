@@ -49,6 +49,7 @@ With `--recursive` the ids are the same; each result is listed under the package
 | `project.node.config` | require.node in .devready.json is a hard requirement (fails when unmet). |
 | `project.node.engines` | package.json engines.node is a hard requirement. A mismatch fails the check and npm may refuse to install. |
 | `project.node.modules` | Checked when package.json lists dependencies: node_modules must exist and not be older than a lockfile. |
+| `project.node.pin_conflict` | Declared Node versions that nothing can satisfy together, for example .nvmrc says 20 while package.json engines says >=22. Compares .nvmrc or .node-version, package.json engines and .tool-versions; two exact versions conflict only when their major versions differ. Unrecognized values (lts/*, latest) are ignored, and only the file names are reported. |
 | `project.node.pin` | A .nvmrc/.node-version file says which Node the team uses. A mismatch is a warning; switch with nvm, fnm or mise. |
 | `project.node.tool_versions` | .tool-versions (asdf/mise) pins Node for this project. |
 | `project.php.composer` | composer.json declares the required PHP version range. A mismatch fails the check. |
